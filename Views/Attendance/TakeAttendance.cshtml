@@ -1,0 +1,206 @@
+@model List<Palisade_e_LMS.Models.Attendance>
+
+@{
+    ViewData["Title"] = "Take Attendance";
+    var className = ViewBag.ClassName as string;
+    var date = ViewBag.Date as DateTime?;
+    var attendanceStatuses = ViewBag.AttendanceStatuses as Array;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-calendar-check me-2"></i>Take Attendance
+                        </h4>
+                        <div class="text-end">
+                            <div class="fw-bold">@className</div>
+                            <small>@date?.ToString("MMMM dd, yyyy")</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form asp-action="TakeAttendance" method="post">
+                        <input type="hidden" name="className" value="@className" />
+                        <input type="hidden" name="date" value="@date?.ToString("yyyy-MM-dd")" />
+                        
+                        <!-- Quick Actions -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="btn-toolbar justify-content-between" role="toolbar">
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-outline-success" onclick="markAll('Present')">
+                                            <i class="fas fa-check me-1"></i>Mark All Present
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger" onclick="markAll('Absent')">
+                                            <i class="fas fa-times me-1"></i>Mark All Absent
+                                        </button>
+                                    </div>
+                                    <div class="btn-group" role="group">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-1"></i>Save Attendance
+                                        </button>
+                                        <a asp-action="Index" class="btn btn-outline-secondary">
+                                            <i class="fas fa-arrow-left me-1"></i>Back to List
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Attendance Summary -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <h5 class="mb-0" id="presentCount">0</h5>
+                                        <small>Present</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-danger text-white">
+                                    <div class="card-body text-center">
+                                        <h5 class="mb-0" id="absentCount">0</h5>
+                                        <small>Absent</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <h5 class="mb-0" id="lateCount">0</h5>
+                                        <small>Late</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body text-center">
+                                        <h5 class="mb-0" id="excusedCount">0</h5>
+                                        <small>Excused</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Students List -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="5%">#</th>
+                                        <th width="25%">Student Name</th>
+                                        <th width="15%">Student Number</th>
+                                        <th width="15%">Status</th>
+                                        <th width="12%">Time In</th>
+                                        <th width="12%">Time Out</th>
+                                        <th width="16%">Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.Count; i++)
+                                    {
+                                        <tr>
+                                            <td class="align-middle">
+                                                <div class="fw-bold">@(i + 1)</div>
+                                            </td>
+                                            <td class="align-middle">
+                                                <input type="hidden" asp-for="@Model[i].Id" />
+                                                <input type="hidden" asp-for="@Model[i].StudentProfileId" />
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                                        @Model[i].StudentProfile.Student.FirstName.Substring(0, 1)@Model[i].StudentProfile.Student.LastName.Substring(0, 1)
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-bold">@Model[i].StudentProfile.Student.FirstName @Model[i].StudentProfile.Student.LastName</div>
+                                                        <small class="text-muted">@Model[i].StudentProfile.Student.Email</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle">
+                                                <span class="badge bg-info">@Model[i].StudentProfile.StudentNumber</span>
+                                            </td>
+                                            <td class="align-middle">
+                                                <select asp-for="@Model[i].Status" class="form-select attendance-status" onchange="updateCounts()">
+                                                    @foreach (var status in attendanceStatuses)
+                                                    {
+                                                        <option value="@status">@status</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td class="align-middle">
+                                                <input asp-for="@Model[i].TimeIn" type="time" class="form-control form-control-sm" />
+                                            </td>
+                                            <td class="align-middle">
+                                                <input asp-for="@Model[i].TimeOut" type="time" class="form-control form-control-sm" />
+                                            </td>
+                                            <td class="align-middle">
+                                                <input asp-for="@Model[i].Remarks" class="form-control form-control-sm" placeholder="Optional remarks..." />
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Save Button -->
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>Save Attendance for @className
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+}
+</style>
+
+<script>
+function markAll(status) {
+    const selects = document.querySelectorAll('.attendance-status');
+    selects.forEach(select => {
+        select.value = status;
+    });
+    updateCounts();
+}
+
+function updateCounts() {
+    const selects = document.querySelectorAll('.attendance-status');
+    let counts = {
+        'Present': 0,
+        'Absent': 0,
+        'Late': 0,
+        'Excused': 0
+    };
+    
+    selects.forEach(select => {
+        const value = select.value;
+        if (counts.hasOwnProperty(value)) {
+            counts[value]++;
+        }
+    });
+    
+    document.getElementById('presentCount').textContent = counts['Present'];
+    document.getElementById('absentCount').textContent = counts['Absent'];
+    document.getElementById('lateCount').textContent = counts['Late'];
+    document.getElementById('excusedCount').textContent = counts['Excused'];
+}
+
+// Initialize counts on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateCounts();
+});
+</script>

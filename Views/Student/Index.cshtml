@@ -1,0 +1,132 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-user-graduate me-2"></i>Student Dashboard</h1>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small">Available Content</div>
+                        <div class="h3">@Model.AvailableContent</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small">Available Quizzes</div>
+                        <div class="h3">@Model.AvailableQuizzes</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-question-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small">Completed Quizzes</div>
+                        <div class="h3">@Model.CompletedQuizzes</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small">Average Score</div>
+                        <div class="h3">@Model.AverageScore.ToString("F1")%</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="@Url.Action("Content", "Student")" class="btn btn-outline-info">
+                        <i class="fas fa-file-alt me-2"></i>Browse Content
+                    </a>
+                    <a href="@Url.Action("Quizzes", "Student")" class="btn btn-outline-primary">
+                        <i class="fas fa-question-circle me-2"></i>Take Quizzes
+                    </a>
+                    <a href="@Url.Action("MyResults", "Student")" class="btn btn-outline-success">
+                        <i class="fas fa-chart-bar me-2"></i>View My Results
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Learning Progress</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.CompletedQuizzes > 0)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Quiz Completion</span>
+                            <span>@Model.CompletedQuizzes/@Model.AvailableQuizzes</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: @((double)Model.CompletedQuizzes / Math.Max(Model.AvailableQuizzes, 1) * 100)%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Performance</span>
+                            <span>@Model.AverageScore.ToString("F1")%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-@(Model.AverageScore >= 80 ? "success" : Model.AverageScore >= 60 ? "warning" : "danger")" 
+                                 role="progressbar" style="width: @Model.AverageScore%">
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Complete your first quiz to see your progress!</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

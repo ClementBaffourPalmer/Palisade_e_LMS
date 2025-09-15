@@ -1,0 +1,187 @@
+@model IEnumerable<Palisade_e_LMS.Models.Attendance>
+@{
+    ViewData["Title"] = "Attendance Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-user-check me-2"></i>Attendance Management</h1>
+    <div>
+        <a asp-action="TakeAttendance" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Take Attendance
+        </a>
+        <a asp-action="ClassReport" class="btn btn-outline-info">
+            <i class="fas fa-chart-bar me-2"></i>Class Reports
+        </a>
+    </div>
+</div>
+
+<!-- Filter Form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="classFilter" class="form-label">Class</label>
+                <select name="classFilter" id="classFilter" class="form-select">
+                    <option value="">All Classes</option>
+                    @foreach (var className in ViewBag.Classes)
+                    {
+                        <option value="@className" selected="@(ViewBag.ClassFilter == className)">@className</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="dateFilter" class="form-label">Date</label>
+                <input type="date" name="dateFilter" id="dateFilter" class="form-control" 
+                       value="@ViewBag.DateFilter?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-filter me-1"></i>Filter
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i>Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Attendance Records -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            Attendance Records - @ViewBag.DateFilter?.ToString("MMMM dd, yyyy")
+            @if (!string.IsNullOrEmpty(ViewBag.ClassFilter))
+            {
+                <span class="badge bg-primary ms-2">@ViewBag.ClassFilter</span>
+            }
+        </h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Status</th>
+                            <th>Time In</th>
+                            <th>Time Out</th>
+                            <th>Remarks</th>
+                            <th>Recorded By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attendance in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-light rounded-circle me-2 d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-user text-muted"></i>
+                                        </div>
+                                        <div>
+                                            <strong>@attendance.StudentProfile.Student.FirstName @attendance.StudentProfile.Student.LastName</strong>
+                                            <br><small class="text-muted">@attendance.StudentProfile.Student.Email</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@attendance.StudentProfile.Class</td>
+                                <td>
+                                    @{
+                                        var statusClass = attendance.Status switch
+                                        {
+                                            AttendanceStatus.Present => "success",
+                                            AttendanceStatus.Absent => "danger",
+                                            AttendanceStatus.Late => "warning",
+                                            AttendanceStatus.Excused => "info",
+                                            AttendanceStatus.Sick => "secondary",
+                                            AttendanceStatus.EarlyDismissal => "warning",
+                                            _ => "secondary"
+                                        };
+                                    }
+                                    <span class="badge bg-@statusClass">@attendance.Status</span>
+                                </td>
+                                <td>
+                                    @if (attendance.TimeIn.HasValue)
+                                    {
+                                        @attendance.TimeIn.Value.ToString(@"hh\:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (attendance.TimeOut.HasValue)
+                                    {
+                                        @attendance.TimeOut.Value.ToString(@"hh\:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(attendance.Remarks))
+                                    {
+                                        @attendance.Remarks
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <small>@attendance.RecordedBy.FirstName @attendance.RecordedBy.LastName</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="StudentReport" asp-route-id="@attendance.StudentProfileId" 
+                                           class="btn btn-outline-info" title="View Student Report">
+                                            <i class="fas fa-chart-line"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@attendance.Id" 
+                                           class="btn btn-outline-warning" title="Edit Attendance">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-user-check fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No attendance records found</h5>
+                <p class="text-muted">
+                    @if (string.IsNullOrEmpty(ViewBag.ClassFilter))
+                    {
+                        <text>No attendance has been taken for @ViewBag.DateFilter?.ToString("MMMM dd, yyyy").</text>
+                    }
+                    else
+                    {
+                        <text>No attendance records found for @ViewBag.ClassFilter on @ViewBag.DateFilter?.ToString("MMMM dd, yyyy").</text>
+                    }
+                </p>
+                <a asp-action="TakeAttendance" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Take Attendance Now
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+}
+</style>

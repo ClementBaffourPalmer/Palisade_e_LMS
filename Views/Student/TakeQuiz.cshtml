@@ -1,0 +1,366 @@
+@model Quiz
+@{
+    ViewData["Title"] = "Take Quiz";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-play me-2"></i>@Model.Title</h1>
+    <a href="@Url.Action("Quizzes", "Student")" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Quizzes
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Quiz Questions</h5>
+                <div id="timer" class="badge bg-warning fs-6">
+                    <i class="fas fa-clock me-1"></i>
+                    <span id="time-remaining">@Model.TimeLimit:00</span>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.IsRetake)
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You have already completed this quiz. This is a retake attempt.
+                    </div>
+                }
+                
+                <form id="quizForm" asp-action="SubmitQuiz" method="post">
+                    <input type="hidden" name="quizId" value="@Model.Id" />
+                    <input type="hidden" name="startTime" value="@ViewBag.StartTime" />
+                    
+                    @for (int i = 0; i < Model.Questions.Count; i++)
+                    {
+                        var question = Model.Questions.ElementAt(i);
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    Question @(i + 1) of @Model.Questions.Count
+                                    <span class="badge bg-secondary">@question.Points pts</span>
+                                </h6>
+                                <p class="card-text">@question.Text</p>
+                                
+                                @if (question.Type == QuestionType.MultipleChoice)
+                                {
+                                    @foreach (var answer in question.Answers)
+                                    {
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="answers[@question.Id]" value="@answer.Id" 
+                                                   id="answer_@answer.Id" required>
+                                            <label class="form-check-label" for="answer_@answer.Id">
+                                                @answer.Text
+                                            </label>
+                                        </div>
+                                    }
+                                }
+                                else if (question.Type == QuestionType.TrueFalse)
+                                {
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" 
+                                               name="answers[@question.Id]" value="True" 
+                                               id="true_@question.Id" required>
+                                        <label class="form-check-label" for="true_@question.Id">True</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" 
+                                               name="answers[@question.Id]" value="False" 
+                                               id="false_@question.Id" required>
+                                        <label class="form-check-label" for="false_@question.Id">False</label>
+                                    </div>
+                                }
+                                else if (question.Type == QuestionType.ShortAnswer)
+                                {
+                                    <textarea class="form-control" name="answers[@question.Id]" 
+                                              rows="3" placeholder="Enter your answer..." required></textarea>
+                                }
+                            </div>
+                        </div>
+                    }
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                            <i class="fas fa-check me-2"></i>Submit Quiz
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quiz Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Questions:</strong> @Model.Questions.Count</p>
+                <p><strong>Total Points:</strong> @Model.Questions.Sum(q => q.Points)</p>
+                <p><strong>Time Limit:</strong> @Model.TimeLimit minutes</p>
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <hr>
+                    <p class="text-muted">@Model.Description</p>
+                }
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">Progress</h5>
+            </div>
+            <div class="card-body">
+                <div id="progress-info">
+                    <p>Answered: <span id="answered-count">0</span>/@Model.Questions.Count</p>
+                    <div class="progress">
+                        <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let timeLimit = @Model.TimeLimit * 60; // Convert to seconds
+        let timeRemaining = timeLimit;
+        let timerInterval;
+        let isSubmitting = false;
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const timerElement = document.getElementById('time-remaining');
+            const timerBadge = document.getElementById('timer');
+            
+            timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Color coding based on time remaining
+            if (timeRemaining <= 60) { // 1 minute warning - red
+                timerBadge.className = 'badge bg-danger fs-6 pulse';
+            } else if (timeRemaining <= 300) { // 5 minutes warning - orange
+                timerBadge.className = 'badge bg-warning fs-6';
+            } else if (timeRemaining <= 600) { // 10 minutes warning - yellow
+                timerBadge.className = 'badge bg-info fs-6';
+            }
+            
+            // Auto-submit when time runs out
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                autoSubmitQuiz();
+                return;
+            }
+            
+            timeRemaining--;
+        }
+        
+        function autoSubmitQuiz() {
+            if (isSubmitting) return;
+            
+            isSubmitting = true;
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Time Up! Auto-Submitting...';
+            submitBtn.disabled = true;
+            
+            // Show time up modal
+            showTimeUpModal();
+            
+            // Submit after 3 seconds
+            setTimeout(() => {
+                document.getElementById('quizForm').submit();
+            }, 3000);
+        }
+        
+        function showTimeUpModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal fade show';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title"><i class="fas fa-clock me-2"></i>Time's Up!</h5>
+                        </div>
+                        <div class="modal-body text-center">
+                            <i class="fas fa-hourglass-end fa-3x text-danger mb-3"></i>
+                            <p>Your quiz time has expired. Your answers are being submitted automatically.</p>
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Submitting...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        // Start timer
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer(); // Initial call
+        
+        // Track progress
+        function updateProgress() {
+            const totalQuestions = @Model.Questions.Count;
+            let answeredQuestions = 0;
+            
+            // Count radio button answers
+            const radioGroups = {};
+            document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
+                const name = radio.name;
+                if (!radioGroups[name]) {
+                    radioGroups[name] = true;
+                    answeredQuestions++;
+                }
+            });
+            
+            // Count textarea answers
+            document.querySelectorAll('textarea').forEach(textarea => {
+                if (textarea.value.trim() !== '') {
+                    answeredQuestions++;
+                }
+            });
+            
+            document.getElementById('answered-count').textContent = answeredQuestions;
+            const percentage = (answeredQuestions / totalQuestions) * 100;
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = percentage + '%';
+            
+            // Update progress bar color
+            if (percentage === 100) {
+                progressBar.className = 'progress-bar bg-success';
+            } else if (percentage >= 75) {
+                progressBar.className = 'progress-bar bg-info';
+            } else if (percentage >= 50) {
+                progressBar.className = 'progress-bar bg-warning';
+            } else {
+                progressBar.className = 'progress-bar bg-danger';
+            }
+        }
+        
+        // Add event listeners to all form inputs
+        document.querySelectorAll('input, textarea').forEach(input => {
+            input.addEventListener('change', updateProgress);
+            input.addEventListener('input', updateProgress);
+        });
+        
+        // Initial progress update
+        updateProgress();
+        
+        // Confirm before leaving page
+        function beforeUnloadHandler(e) {
+            if (!isSubmitting) {
+                e.preventDefault();
+                e.returnValue = 'Are you sure you want to leave? Your quiz progress will be lost.';
+                return e.returnValue;
+            }
+        }
+        
+        window.addEventListener('beforeunload', beforeUnloadHandler);
+        
+        // Handle form submission
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            if (isSubmitting) return;
+            
+            isSubmitting = true;
+            window.removeEventListener('beforeunload', beforeUnloadHandler);
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting Quiz...';
+            submitBtn.disabled = true;
+            
+            // Clear timer
+            clearInterval(timerInterval);
+        });
+        
+        // Save progress periodically (every 30 seconds)
+        setInterval(function() {
+            if (!isSubmitting) {
+                saveProgress();
+            }
+        }, 30000);
+        
+        function saveProgress() {
+            const formData = new FormData(document.getElementById('quizForm'));
+            const data = {};
+            
+            for (let [key, value] of formData.entries()) {
+                if (key.startsWith('answers[')) {
+                    data[key] = value;
+                }
+            }
+            
+            // Save to localStorage as backup
+            localStorage.setItem('quiz_' + @Model.Id + '_progress', JSON.stringify({
+                data: data,
+                timestamp: new Date().toISOString(),
+                timeRemaining: timeRemaining
+            }));
+        }
+        
+        // Load saved progress on page load
+        function loadProgress() {
+            const saved = localStorage.getItem('quiz_' + @Model.Id + '_progress');
+            if (saved) {
+                try {
+                    const progress = JSON.parse(saved);
+                    const savedTime = new Date(progress.timestamp);
+                    const now = new Date();
+                    const timeDiff = (now - savedTime) / 1000; // seconds
+                    
+                    // Only restore if saved within last 5 minutes
+                    if (timeDiff < 300) {
+                        Object.entries(progress.data).forEach(([key, value]) => {
+                            const input = document.querySelector(`[name="${key}"]`);
+                            if (input) {
+                                if (input.type === 'radio') {
+                                    const radioInput = document.querySelector(`[name="${key}"][value="${value}"]`);
+                                    if (radioInput) radioInput.checked = true;
+                                } else {
+                                    input.value = value;
+                                }
+                            }
+                        });
+                        updateProgress();
+                    }
+                } catch (e) {
+                    console.log('Could not restore progress:', e);
+                }
+            }
+        }
+        
+        // Load progress on page load
+        loadProgress();
+        
+        // Clear progress when quiz is submitted successfully
+        window.addEventListener('beforeunload', function() {
+            if (isSubmitting) {
+                localStorage.removeItem('quiz_' + @Model.Id + '_progress');
+            }
+        });
+    </script>
+    
+    <style>
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+        
+        @@keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+        
+        .modal {
+            backdrop-filter: blur(5px);
+        }
+    </style>
+}

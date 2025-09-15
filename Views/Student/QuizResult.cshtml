@@ -1,0 +1,177 @@
+@model QuizResult
+@{
+    ViewData["Title"] = "Quiz Result";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-bar me-2"></i>Quiz Result</h1>
+    <div>
+        <a href="@Url.Action("MyResults", "Student")" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-list me-2"></i>All Results
+        </a>
+        <a href="@Url.Action("Quizzes", "Student")" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Quizzes
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">@Model.Quiz.Title - Results</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h4>@Model.Score</h4>
+                                <small>Points Earned</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h4>@Model.TotalPoints</h4>
+                                <small>Total Points</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        @{
+                            var percentage = Model.TotalPoints > 0 ? (double)Model.Score / Model.TotalPoints * 100 : 0;
+                        }
+                        <div class="card bg-@(percentage >= 80 ? "success" : percentage >= 60 ? "warning" : "danger") text-white">
+                            <div class="card-body">
+                                <h4 class="text-success">@((Model.TotalPoints > 0 ? (double)Model.Score / Model.TotalPoints * 100 : 0).ToString("F1"))%</h4>
+                                <small>Percentage</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-secondary text-white">
+                            <div class="card-body">
+                                <h4>@Model.TimeTaken.ToString(@"mm\:ss")</h4>
+                                <small>Time Taken</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h6>Question Review</h6>
+                @for (int i = 0; i < Model.StudentAnswers.Count; i++)
+                {
+                    var studentAnswer = Model.StudentAnswers.ElementAt(i);
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">Question @(i + 1)</h6>
+                                <div>
+                                    <span class="badge bg-@(studentAnswer.IsCorrect ? "success" : "danger")">
+                                        @(studentAnswer.IsCorrect ? "Correct" : "Incorrect")
+                                    </span>
+                                    <span class="badge bg-secondary">@studentAnswer.PointsEarned/@studentAnswer.Question.Points pts</span>
+                                </div>
+                            </div>
+                            
+                            <p class="card-text"><strong>@studentAnswer.Question.Text</strong></p>
+                            
+                            @if (studentAnswer.Question.Type == QuestionType.MultipleChoice)
+                            {
+                                <div class="mb-2">
+                                    <strong>Your Answer:</strong>
+                                    <span class="text-@(studentAnswer.IsCorrect ? "success" : "danger")">
+                                        @(studentAnswer.SelectedAnswer?.Text ?? "No answer selected")
+                                    </span>
+                                </div>
+                                
+                                @if (!studentAnswer.IsCorrect)
+                                {
+                                    var correctAnswer = studentAnswer.Question.Answers.FirstOrDefault(a => a.IsCorrect);
+                                    if (correctAnswer != null)
+                                    {
+                                        <div>
+                                            <strong>Correct Answer:</strong>
+                                            <span class="text-success">@correctAnswer.Text</span>
+                                        </div>
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                <div class="mb-2">
+                                    <strong>Your Answer:</strong>
+                                    <span class="text-@(studentAnswer.IsCorrect ? "success" : "danger")">
+                                        @studentAnswer.AnswerText
+                                    </span>
+                                </div>
+                                
+                                @if (!studentAnswer.IsCorrect && studentAnswer.Question.Type == QuestionType.TrueFalse)
+                                {
+                                    var correctAnswer = studentAnswer.Question.Answers.FirstOrDefault(a => a.IsCorrect);
+                                    if (correctAnswer != null)
+                                    {
+                                        <div>
+                                            <strong>Correct Answer:</strong>
+                                            <span class="text-success">@correctAnswer.Text</span>
+                                        </div>
+                                    }
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Performance Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Score:</span>
+                        <strong>@Model.Score/@Model.TotalPoints</strong>
+                    </div>
+                    <div class="progress mt-1">
+                        <div class="progress-bar bg-@(Model.Percentage >= 80 ? "success" : Model.Percentage >= 60 ? "warning" : "danger")" 
+                             style="width: @Model.Percentage%"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>Completed: @Model.CompletedAt.ToString("MMM dd, yyyy HH:mm")
+                    </small>
+                </div>
+                
+                @{
+                    string grade = Model.Percentage >= 90 ? "A" : 
+                                   Model.Percentage >= 80 ? "B" : 
+                                   Model.Percentage >= 70 ? "C" : 
+                                   Model.Percentage >= 60 ? "D" : "F";
+                    string gradeColor = Model.Percentage >= 80 ? "success" : 
+                                        Model.Percentage >= 60 ? "warning" : "danger";
+                }
+                
+                <div class="text-center">
+                    <div class="display-4 text-@gradeColor">@grade</div>
+                    <p class="text-muted">Grade</p>
+                </div>
+                
+                <hr>
+                
+                <div class="d-grid">
+                    <a href="@Url.Action("TakeQuiz", "Student", new { id = Model.QuizId })" class="btn btn-primary">
+                        <i class="fas fa-redo me-2"></i>Retake Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

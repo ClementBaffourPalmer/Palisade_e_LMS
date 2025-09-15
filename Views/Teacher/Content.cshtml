@@ -1,0 +1,79 @@
+@model IEnumerable<Content>
+@{
+    ViewData["Title"] = "My Content";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-file-alt me-2"></i>My Content</h1>
+    <div>
+        <a href="@Url.Action("UploadContent", "Teacher")" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Upload Content
+        </a>
+        <a href="@Url.Action("Index", "Teacher")" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Uploaded Content</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>File Name</th>
+                            <th>Size</th>
+                            <th>Upload Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var content in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@content.Title</strong>
+                                    @if (!string.IsNullOrEmpty(content.Description))
+                                    {
+                                        <br><small class="text-muted">@content.Description</small>
+                                    }
+                                </td>
+                                <td>@content.FileName</td>
+                                <td>@((content.FileSize / 1024.0 / 1024.0).ToString("F2")) MB</td>
+                                <td>@content.UploadedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <a href="@content.FilePath" class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <form asp-action="DeleteContent" asp-route-id="@content.Id" method="post" class="d-inline" 
+                                          onsubmit="return confirm('Are you sure you want to delete this content?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No content uploaded yet</h5>
+                <p class="text-muted">Start by uploading your first piece of content for students.</p>
+                <a href="@Url.Action("UploadContent", "Teacher")" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Upload Content
+                </a>
+            </div>
+        }
+    </div>
+</div>

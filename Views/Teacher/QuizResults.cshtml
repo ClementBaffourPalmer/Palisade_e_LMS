@@ -1,0 +1,109 @@
+@model Quiz
+@{
+    ViewData["Title"] = "Quiz Results";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-bar me-2"></i>Quiz Results: @Model.Title</h1>
+    <a href="@Url.Action("Quizzes", "Teacher")" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Quizzes
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>@Model.Results.Count</h4>
+                <small>Total Attempts</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>@(Model.Results.Any() ? Model.Results.Average(r => r.Percentage).ToString("F1") : "0")%</h4>
+                <small>Average Score</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>@(Model.Results.Any() ? Model.Results.Max(r => r.Percentage).ToString("F1") : "0")%</h4>
+                <small>Highest Score</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4>@(Model.Results.Any() ? Model.Results.Min(r => r.Percentage).ToString("F1") : "0")%</h4>
+                <small>Lowest Score</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Student Results</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Results.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                            <th>Time Taken</th>
+                            <th>Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var result in Model.Results.OrderByDescending(r => r.Percentage))
+                        {
+                            var grade = result.Percentage >= 90 ? "A" : 
+                                       result.Percentage >= 80 ? "B" : 
+                                       result.Percentage >= 70 ? "C" : 
+                                       result.Percentage >= 60 ? "D" : "F";
+                            var gradeColor = result.Percentage >= 80 ? "success" : 
+                                            result.Percentage >= 60 ? "warning" : "danger";
+                            <tr>
+                                <td>@result.Student.FirstName @result.Student.LastName</td>
+                                <td>@result.Score/@result.TotalPoints</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-2" style="height: 20px;">
+                                            <div class="progress-bar bg-@gradeColor" 
+                                                 style="width: @result.Percentage%">
+                                                @result.Percentage.ToString("F1")%
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-@gradeColor fs-6">@grade</span>
+                                </td>
+                                <td>@result.TimeTaken.ToString(@"mm\:ss")</td>
+                                <td>@result.CompletedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No results yet</h5>
+                <p class="text-muted">Students haven't taken this quiz yet.</p>
+            </div>
+        }
+    </div>
+</div>

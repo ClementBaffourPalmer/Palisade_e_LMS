@@ -1,0 +1,191 @@
+@model Palisade_e_LMS.Models.Schedule
+@{
+    ViewData["Title"] = "Create Schedule";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-plus me-2"></i>Create Schedule</h1>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Schedules
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">New Class Schedule</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="ClassName" class="form-label">Class <span class="text-danger">*</span></label>
+                                <select asp-for="ClassName" class="form-select" required>
+                                    <option value="">Select a class...</option>
+                                    @foreach (var className in ViewBag.Classes)
+                                    {
+                                        <option value="@className">@className</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ClassName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                                <input asp-for="Subject" class="form-control" placeholder="e.g., Mathematics, English" required />
+                                <span asp-validation-for="Subject" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="TeacherId" class="form-label">Teacher <span class="text-danger">*</span></label>
+                                <select asp-for="TeacherId" class="form-select" required>
+                                    <option value="">Select a teacher...</option>
+                                    @foreach (var teacher in ViewBag.Teachers)
+                                    {
+                                        <option value="@teacher.Id">@teacher.FullName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="TeacherId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="DayOfWeek" class="form-label">Day of Week <span class="text-danger">*</span></label>
+                                <select asp-for="DayOfWeek" class="form-select" required>
+                                    <option value="">Select a day...</option>
+                                    @foreach (DayOfWeek day in ViewBag.DaysOfWeek)
+                                    {
+                                        @if (day != DayOfWeek.Saturday && day != DayOfWeek.Sunday)
+                                        {
+                                            <option value="@day">@day</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="DayOfWeek" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="StartTime" class="form-label">Start Time <span class="text-danger">*</span></label>
+                                <input asp-for="StartTime" type="time" class="form-control" required />
+                                <span asp-validation-for="StartTime" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="EndTime" class="form-label">End Time <span class="text-danger">*</span></label>
+                                <input asp-for="EndTime" type="time" class="form-control" required />
+                                <span asp-validation-for="EndTime" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Room" class="form-label">Room</label>
+                                <input asp-for="Room" class="form-control" placeholder="e.g., Room 101, Lab A" />
+                                <span asp-validation-for="Room" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="AcademicTerm" class="form-label">Academic Term <span class="text-danger">*</span></label>
+                                <select asp-for="AcademicTerm" class="form-select" required>
+                                    <option value="">Select term...</option>
+                                    <option value="Term 1">Term 1</option>
+                                    <option value="Term 2">Term 2</option>
+                                    <option value="Term 3">Term 3</option>
+                                </select>
+                                <span asp-validation-for="AcademicTerm" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="AcademicYear" class="form-label">Academic Year <span class="text-danger">*</span></label>
+                                <input asp-for="AcademicYear" class="form-control" placeholder="e.g., 2023/2024" 
+                                       value="@DateTime.Now.Year/@(DateTime.Now.Year + 1)" required />
+                                <span asp-validation-for="AcademicYear" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <div class="form-check mt-4">
+                                    <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                                    <label asp-for="IsActive" class="form-check-label">
+                                        Active Schedule
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" 
+                                  placeholder="Optional notes about this schedule..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary me-md-2 d-flex align-items-center justify-content-center">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Create Schedule
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Auto-calculate end time based on start time (45 minutes duration)
+        document.getElementById('StartTime').addEventListener('change', function() {
+            const startTime = this.value;
+            if (startTime) {
+                const [hours, minutes] = startTime.split(':');
+                const startDate = new Date();
+                startDate.setHours(parseInt(hours), parseInt(minutes), 0);
+                
+                // Add 45 minutes
+                const endDate = new Date(startDate.getTime() + 45 * 60000);
+                const endHours = endDate.getHours().toString().padStart(2, '0');
+                const endMinutes = endDate.getMinutes().toString().padStart(2, '0');
+                
+                document.getElementById('EndTime').value = `${endHours}:${endMinutes}`;
+            }
+        });
+
+        // Validate time range
+        document.getElementById('EndTime').addEventListener('change', function() {
+            const startTime = document.getElementById('StartTime').value;
+            const endTime = this.value;
+            
+            if (startTime && endTime && endTime <= startTime) {
+                alert('End time must be after start time');
+                this.value = '';
+            }
+        });
+    </script>
+}

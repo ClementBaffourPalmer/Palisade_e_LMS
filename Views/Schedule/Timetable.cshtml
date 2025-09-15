@@ -1,0 +1,331 @@
+@{
+    ViewData["Title"] = "Class Timetable";
+    var className = ViewBag.ClassName as string;
+    var timetableData = ViewBag.TimetableData as Dictionary<DayOfWeek, List<Palisade_e_LMS.Models.Schedule>>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-table me-2"></i>Class Timetable</h1>
+    <div>
+        @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add Schedule
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-list me-2"></i>Schedule List
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(className))
+{
+    <!-- Class Info -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h4 class="mb-0">
+                        <span class="badge bg-primary fs-6">@className</span>
+                        Weekly Timetable
+                    </h4>
+                </div>
+                <div class="col-md-6 text-end">
+                    <form method="get" class="d-inline-flex">
+                        <select name="className" class="form-select me-2" onchange="this.form.submit()">
+                            <option value="">Select Different Class...</option>
+                            @foreach (var cls in ViewBag.Classes ?? new List<string>())
+                            {
+                                <option value="@cls" selected="@(cls == className)">@cls</option>
+                            }
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timetable Grid -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered timetable-grid">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="time-column">Time</th>
+                            <th class="text-center">Monday</th>
+                            <th class="text-center">Tuesday</th>
+                            <th class="text-center">Wednesday</th>
+                            <th class="text-center">Thursday</th>
+                            <th class="text-center">Friday</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var timeSlots = new List<(TimeSpan start, TimeSpan end)>
+                            {
+                                (new TimeSpan(8, 0, 0), new TimeSpan(8, 45, 0)),
+                                (new TimeSpan(8, 45, 0), new TimeSpan(9, 30, 0)),
+                                (new TimeSpan(9, 30, 0), new TimeSpan(10, 15, 0)),
+                                (new TimeSpan(10, 15, 0), new TimeSpan(10, 30, 0)), // Break
+                                (new TimeSpan(10, 30, 0), new TimeSpan(11, 15, 0)),
+                                (new TimeSpan(11, 15, 0), new TimeSpan(12, 0, 0)),
+                                (new TimeSpan(12, 0, 0), new TimeSpan(13, 0, 0)), // Lunch
+                                (new TimeSpan(13, 0, 0), new TimeSpan(13, 45, 0)),
+                                (new TimeSpan(13, 45, 0), new TimeSpan(14, 30, 0)),
+                                (new TimeSpan(14, 30, 0), new TimeSpan(15, 15, 0))
+                            };
+                        }
+
+                        @foreach (var timeSlot in timeSlots)
+                        {
+                            <tr>
+                                <td class="time-slot">
+                                    <strong>@timeSlot.start.ToString(@"hh\:mm")</strong>
+                                    <br>
+                                    <small class="text-muted">@timeSlot.end.ToString(@"hh\:mm")</small>
+                                </td>
+                                
+                                @for (int day = 1; day <= 5; day++) // Monday to Friday
+                                {
+                                    var dayOfWeek = (DayOfWeek)day;
+                                    var scheduleForSlot = timetableData?.ContainsKey(dayOfWeek) == true 
+                                        ? timetableData[dayOfWeek].FirstOrDefault(s => 
+                                            s.StartTime <= timeSlot.start && s.EndTime > timeSlot.start)
+                                        : null;
+
+                                    <td class="schedule-cell">
+                                        @if (scheduleForSlot != null)
+                                        {
+                                            @if (timeSlot.start == new TimeSpan(10, 15, 0)) // Break time
+                                            {
+                                                <div class="break-time">
+                                                    <i class="fas fa-coffee text-muted"></i>
+                                                    <small class="text-muted">Break</small>
+                                                </div>
+                                            }
+                                            else if (timeSlot.start == new TimeSpan(12, 0, 0)) // Lunch time
+                                            {
+                                                <div class="lunch-time">
+                                                    <i class="fas fa-utensils text-muted"></i>
+                                                    <small class="text-muted">Lunch</small>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="subject-card">
+                                                    <div class="subject-name">@scheduleForSlot.Subject</div>
+                                                    <div class="teacher-name">@scheduleForSlot.Teacher.FirstName @scheduleForSlot.Teacher.LastName</div>
+                                                    @if (!string.IsNullOrEmpty(scheduleForSlot.Room))
+                                                    {
+                                                        <div class="room-info">
+                                                            <i class="fas fa-map-marker-alt"></i> @scheduleForSlot.Room
+                                                        </div>
+                                                    }
+                                                    @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                                                    {
+                                                        <div class="schedule-actions">
+                                                            <a asp-action="Edit" asp-route-id="@scheduleForSlot.Id" 
+                                                               class="btn btn-sm btn-outline-warning" title="Edit">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            @if (timeSlot.start == new TimeSpan(10, 15, 0)) // Break time
+                                            {
+                                                <div class="break-time">
+                                                    <i class="fas fa-coffee text-muted"></i>
+                                                    <small class="text-muted">Break</small>
+                                                </div>
+                                            }
+                                            else if (timeSlot.start == new TimeSpan(12, 0, 0)) // Lunch time
+                                            {
+                                                <div class="lunch-time">
+                                                    <i class="fas fa-utensils text-muted"></i>
+                                                    <small class="text-muted">Lunch</small>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="empty-slot">
+                                                    @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                                                    {
+                                                        <a asp-action="Create" 
+                                                           asp-route-className="@className"
+                                                           asp-route-dayOfWeek="@((int)dayOfWeek)"
+                                                           asp-route-startTime="@timeSlot.start.ToString(@"hh\:mm")"
+                                                           class="btn btn-sm btn-outline-primary" title="Add Schedule">
+                                                            <i class="fas fa-plus"></i>
+                                                        </a>
+                                                    }
+                                                </div>
+                                            }
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Class Selection -->
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Select Class to View Timetable</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        <div class="mb-3">
+                            <label for="className" class="form-label">Class</label>
+                            <select name="className" id="className" class="form-select" required>
+                                <option value="">Select a class...</option>
+                                @foreach (var cls in ViewBag.Classes ?? new List<string>())
+                                {
+                                    <option value="@cls">@cls</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-eye me-2"></i>View Timetable
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+.timetable-grid {
+    font-size: 0.9rem;
+}
+
+.time-column {
+    width: 100px;
+    background-color: #f8f9fa;
+}
+
+.time-slot {
+    text-align: center;
+    vertical-align: middle;
+    background-color: #f8f9fa;
+    font-weight: 500;
+}
+
+.schedule-cell {
+    height: 80px;
+    vertical-align: middle;
+    position: relative;
+    padding: 8px;
+}
+
+.subject-card {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 8px;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.subject-name {
+    font-weight: bold;
+    font-size: 0.9rem;
+    margin-bottom: 2px;
+}
+
+.teacher-name {
+    font-size: 0.75rem;
+    opacity: 0.9;
+    margin-bottom: 2px;
+}
+
+.room-info {
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+.schedule-actions {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+}
+
+.break-time, .lunch-time {
+    text-align: center;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.break-time {
+    background-color: #fff3cd;
+}
+
+.lunch-time {
+    background-color: #d1ecf1;
+}
+
+.empty-slot {
+    text-align: center;
+    padding: 20px;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+}
+
+.empty-slot:hover {
+    border-color: #007bff;
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+@@media (max-width: 768px) {
+    .timetable-grid {
+        font-size: 0.8rem;
+    }
+    
+    .schedule-cell {
+        height: 60px;
+        padding: 4px;
+    }
+    
+    .subject-card {
+        padding: 4px;
+    }
+    
+    .subject-name {
+        font-size: 0.8rem;
+    }
+    
+    .teacher-name {
+        font-size: 0.7rem;
+    }
+}
+</style>

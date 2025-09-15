@@ -1,0 +1,322 @@
+@model StudentProfile
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-user me-2"></i>My Profile</h1>
+    <div>
+        <a asp-action="EditProfile" class="btn btn-primary">
+            <i class="fas fa-edit me-2"></i>Edit Profile
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <!-- Personal Information -->
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-id-card me-2"></i>Personal Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Student Number</label>
+                        <div class="fw-bold">@Model.StudentNumber</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Full Name</label>
+                        <div class="fw-bold">@Model.Student.FirstName @Model.Student.LastName</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Email</label>
+                        <div class="fw-bold">@Model.Student.Email</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Date of Birth</label>
+                        <div class="fw-bold">
+                            @if (Model.DateOfBirth != DateTime.MinValue)
+                            {
+                                @Model.DateOfBirth.ToString("MMMM dd, yyyy")
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not specified</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Gender</label>
+                        <div class="fw-bold">
+                            @if (!string.IsNullOrEmpty(Model.Gender))
+                            {
+                                @Model.Gender
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not specified</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Phone Number</label>
+                        <div class="fw-bold">
+                            @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                            {
+                                @Model.PhoneNumber
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not specified</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label text-muted">Address</label>
+                        <div class="fw-bold">
+                            @if (!string.IsNullOrEmpty(Model.Address))
+                            {
+                                @Model.Address
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not specified</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Contact -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-phone me-2"></i>Emergency Contact</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Contact Name</label>
+                        <div class="fw-bold">
+                            @if (!string.IsNullOrEmpty(Model.EmergencyContact))
+                            {
+                                @Model.EmergencyContact
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not specified</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Contact Phone</label>
+                        <div class="fw-bold">
+                            @if (!string.IsNullOrEmpty(Model.EmergencyPhone))
+                            {
+                                @Model.EmergencyPhone
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not specified</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted">Medical Information</label>
+                        <div class="fw-bold">
+                            @if (!string.IsNullOrEmpty(Model.MedicalInfo))
+                            {
+                                @Model.MedicalInfo
+                            }
+                            else
+                            {
+                                <span class="text-muted">No medical information provided</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic Information -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Academic Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label text-muted">Current Class</label>
+                    <div class="fw-bold fs-5 text-primary">@Model.Class</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Academic Level</label>
+                    <div class="fw-bold">@Model.AcademicLevel</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Enrollment Date</label>
+                    <div class="fw-bold">@Model.EnrollmentDate.ToString("MMMM dd, yyyy")</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Status</label>
+                    <div>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger"><i class="fas fa-times me-1"></i>Inactive</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="MySchedule" class="btn btn-outline-primary">
+                        <i class="fas fa-calendar me-2"></i>View My Schedule
+                    </a>
+                    <a asp-controller="Attendance" asp-action="MyAttendance" class="btn btn-outline-info">
+                        <i class="fas fa-user-check me-2"></i>My Attendance
+                    </a>
+                    <a asp-action="MyResults" class="btn btn-outline-success">
+                        <i class="fas fa-chart-bar me-2"></i>My Results
+                    </a>
+                    <a asp-action="Quizzes" class="btn btn-outline-warning">
+                        <i class="fas fa-question-circle me-2"></i>Available Quizzes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.AttendanceRecords?.Any() == true)
+{
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Recent Attendance (Last 10 Records)</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Time In</th>
+                            <th>Time Out</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attendance in Model.AttendanceRecords)
+                        {
+                            <tr>
+                                <td>@attendance.Date.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    @switch (attendance.Status)
+                                    {
+                                        case AttendanceStatus.Present:
+                                            <span class="badge bg-success">Present</span>
+                                            break;
+                                        case AttendanceStatus.Absent:
+                                            <span class="badge bg-danger">Absent</span>
+                                            break;
+                                        case AttendanceStatus.Late:
+                                            <span class="badge bg-warning">Late</span>
+                                            break;
+                                        case AttendanceStatus.Excused:
+                                            <span class="badge bg-info">Excused</span>
+                                            break;
+                                        case AttendanceStatus.Sick:
+                                            <span class="badge bg-secondary">Sick</span>
+                                            break;
+                                        case AttendanceStatus.EarlyDismissal:
+                                            <span class="badge bg-primary">Early Dismissal</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@(attendance.TimeIn?.ToString("HH:mm") ?? "-")</td>
+                                <td>@(attendance.TimeOut?.ToString("HH:mm") ?? "-")</td>
+                                <td>@(attendance.Remarks ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.AssignmentSubmissions?.Any() == true)
+{
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Recent Assignment Submissions</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Assignment</th>
+                            <th>Submitted</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var submission in Model.AssignmentSubmissions)
+                        {
+                            <tr>
+                                <td>@submission.Assignment.Title</td>
+                                <td>@submission.SubmittedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                                <td>
+                                    @if (submission.MarksObtained.HasValue)
+                                    {
+                                        <span class="fw-bold">@submission.MarksObtained/@submission.Assignment.MaxMarks</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not graded</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (submission.MarksObtained.HasValue)
+                                    {
+                                        <span class="badge bg-success">Graded</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">Pending</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

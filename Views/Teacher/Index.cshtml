@@ -1,0 +1,97 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Teacher Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chalkboard-teacher me-2"></i>Teacher Dashboard</h1>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-4 col-md-6">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small">My Content</div>
+                        <div class="h3">@Model.MyContent</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small">My Quizzes</div>
+                        <div class="h3">@Model.MyQuizzes</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-question-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small">Total Students</div>
+                        <div class="h3">@Model.TotalStudents</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-graduate fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="@Url.Action("UploadContent", "Teacher")" class="btn btn-outline-success">
+                        <i class="fas fa-upload me-2"></i>Upload New Content
+                    </a>
+                    <a href="@Url.Action("CreateQuiz", "Teacher")" class="btn btn-outline-info">
+                        <i class="fas fa-plus me-2"></i>Create New Quiz
+                    </a>
+                    <a href="@Url.Action("Content", "Teacher")" class="btn btn-outline-primary">
+                        <i class="fas fa-file-alt me-2"></i>Manage My Content
+                    </a>
+                    <a href="@Url.Action("Quizzes", "Teacher")" class="btn btn-outline-warning">
+                        <i class="fas fa-question-circle me-2"></i>Manage My Quizzes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Teaching Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Upload diverse content formats (PDF, videos, presentations)</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Create quizzes with varied question types</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Set appropriate time limits for quizzes</li>
+                    <li class="mb-0"><i class="fas fa-check text-success me-2"></i>Review student results regularly</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

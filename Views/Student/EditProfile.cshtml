@@ -1,0 +1,190 @@
+@model StudentProfile
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-edit me-2"></i>Edit My Profile</h1>
+    <a asp-action="MyProfile" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Profile
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="EditProfile" method="post">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Personal Information</h5>
+                    <small class="text-muted">Update your personal details below</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input asp-for="DateOfBirth" class="form-control" type="date" />
+                            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Gender</label>
+                            <select asp-for="Gender" class="form-select">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span asp-validation-for="Gender" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="Enter your phone number" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter your full address"></textarea>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-phone me-2"></i>Emergency Contact</h5>
+                    <small class="text-muted">Provide emergency contact information</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Emergency Contact Name</label>
+                            <input asp-for="EmergencyContact" class="form-control" placeholder="Full name of emergency contact" />
+                            <span asp-validation-for="EmergencyContact" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Emergency Contact Phone</label>
+                            <input asp-for="EmergencyPhone" class="form-control" placeholder="Emergency contact phone number" />
+                            <span asp-validation-for="EmergencyPhone" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Medical Information</label>
+                            <textarea asp-for="MedicalInfo" class="form-control" rows="3" 
+                                      placeholder="Any allergies, medical conditions, or special requirements"></textarea>
+                            <span asp-validation-for="MedicalInfo" class="text-danger"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                This information helps us provide better care in case of emergencies
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="MyProfile" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Read-Only Information</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    The following information cannot be changed by students. 
+                    Contact the administration if updates are needed.
+                </p>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Student Number</label>
+                    <div class="fw-bold">@Model.StudentNumber</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Full Name</label>
+                    <div class="fw-bold">@Model.Student.FirstName @Model.Student.LastName</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Email Address</label>
+                    <div class="fw-bold">@Model.Student.Email</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Current Class</label>
+                    <div class="fw-bold text-primary">@Model.Class</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Academic Level</label>
+                    <div class="fw-bold">@Model.AcademicLevel</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Enrollment Date</label>
+                    <div class="fw-bold">@Model.EnrollmentDate.ToString("MMMM dd, yyyy")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Privacy Notice</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Your personal information is kept confidential and secure. 
+                    Only authorized school personnel have access to your profile data.
+                </p>
+                <p class="text-muted small mb-0">
+                    Emergency contact information may be shared with relevant authorities 
+                    in case of medical emergencies or safety concerns.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Auto-format phone numbers
+        document.querySelectorAll('input[type="tel"], input[placeholder*="phone"]').forEach(function(input) {
+            input.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length >= 10) {
+                    value = value.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+                }
+                e.target.value = value;
+            });
+        });
+
+        // Form validation feedback
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+            
+            // Re-enable after 5 seconds in case of validation errors
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-save me-2"></i>Save Changes';
+            }, 5000);
+        });
+    </script>
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Palisade e-LMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-primary border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-graduation-cap me-2"></i>Palisade e-LMS
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">
+                                        <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-users me-1"></i>Students
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="StudentProfile" asp-action="Index"><i class="fas fa-user-graduate me-2"></i>Student Profiles</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Attendance" asp-action="Index"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Admin" asp-action="Users"><i class="fas fa-users me-2"></i>User Management</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-book me-1"></i>Academic
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Assignment" asp-action="Index"><i class="fas fa-tasks me-2"></i>Assignments</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Schedule" asp-action="Index"><i class="fas fa-calendar me-2"></i>Timetable</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Admin" asp-action="Quizzes"><i class="fas fa-question-circle me-2"></i>Quizzes</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Admin" asp-action="Content"><i class="fas fa-file-alt me-2"></i>Content</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-bullhorn me-1"></i>Communication
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Announcement" asp-action="Index"><i class="fas fa-bullhorn me-2"></i>Announcements</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Parent" asp-action="Index"><i class="fas fa-user-friends me-2"></i>Parent Portal</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Reports" asp-action="Index">
+                                        <i class="fas fa-chart-bar me-1"></i>Reports
+                                    </a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Teacher"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Teacher" asp-action="Index">
+                                        <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-users me-1"></i>Students
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="StudentProfile" asp-action="Index"><i class="fas fa-user-graduate me-2"></i>Student Profiles</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Attendance" asp-action="Index"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-book me-1"></i>Teaching
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Assignment" asp-action="Index"><i class="fas fa-tasks me-2"></i>Assignments</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Schedule" asp-action="Index"><i class="fas fa-calendar me-2"></i>My Schedule</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Teacher" asp-action="Quizzes"><i class="fas fa-question-circle me-2"></i>My Quizzes</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Teacher" asp-action="Content"><i class="fas fa-file-alt me-2"></i>My Content</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Announcement" asp-action="Index">
+                                        <i class="fas fa-bullhorn me-1"></i>Announcements
+                                    </a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Student"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Student" asp-action="Index">
+                                        <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-book me-1"></i>Learning
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Assignment" asp-action="Index"><i class="fas fa-tasks me-2"></i>My Assignments</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Student" asp-action="MySchedule"><i class="fas fa-calendar me-2"></i>My Schedule</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Student" asp-action="Quizzes"><i class="fas fa-question-circle me-2"></i>Quizzes</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Student" asp-action="Content"><i class="fas fa-file-alt me-2"></i>Content</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Student" asp-action="MyResults">
+                                        <i class="fas fa-chart-bar me-1"></i>My Results
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Attendance" asp-action="MyAttendance">
+                                        <i class="fas fa-user-check me-1"></i>My Attendance
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Student" asp-action="MyProfile">
+                                        <i class="fas fa-user me-1"></i>My Profile
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Announcement" asp-action="Index">
+                                        <i class="fas fa-bullhorn me-1"></i>Announcements
+                                    </a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Parent"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Parent" asp-action="Index">
+                                        <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Parent" asp-action="Children">
+                                        <i class="fas fa-child me-1"></i>My Children
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Parent" asp-action="Notifications">
+                                        <i class="fas fa-bell me-1"></i>Notifications
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Announcement" asp-action="Index">
+                                        <i class="fas fa-bullhorn me-1"></i>Announcements
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container-fluid">
+        <main role="main" class="pb-3">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            <div class="row py-3">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2024 - Palisade e-LMS - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&q=80" alt="Team" class="footer-team-img rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                    <small class="text-muted">Powered by our amazing team</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

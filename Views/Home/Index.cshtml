@@ -1,0 +1,146 @@
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <div class="hero-section bg-primary text-white py-5 mb-5 position-relative">
+        <div class="hero-bg-overlay"></div>
+        <div class="container text-center position-relative">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="fas fa-graduation-cap me-3"></i>
+                Welcome to Palisade E-LMS
+            </h1>
+            <p class="lead mb-4">Your gateway to digital learning and knowledge management</p>
+            @if (!User.Identity!.IsAuthenticated)
+            {
+                <a href="@Url.Action("Register", "Account")" class="btn btn-light btn-lg me-3">
+                    <i class="fas fa-user-plus me-2"></i>Get Started
+                </a>
+                <a href="@Url.Action("Login", "Account")" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (!User.Identity.IsAuthenticated)
+    {
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                        <h5 class="card-title">Role-Based Access</h5>
+                        <p class="card-text">Separate interfaces for Administrators, Teachers, and Students with appropriate permissions.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon bg-success text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-file-upload fa-2x"></i>
+                        </div>
+                        <h5 class="card-title">Content Management</h5>
+                        <p class="card-text">Upload and manage educational content including documents, videos, and presentations.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon bg-info text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-question-circle fa-2x"></i>
+                        </div>
+                        <h5 class="card-title">Interactive Quizzes</h5>
+                        <p class="card-text">Create and take quizzes with automatic grading and detailed result tracking.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Demo Accounts</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-3">
+                                <h6 class="text-primary">Administrator</h6>
+                                <p class="mb-1"><strong>Email:</strong> admin@palisade.com</p>
+                                <p class="mb-0"><strong>Password:</strong> Admin123!</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-3">
+                                <h6 class="text-success">Teacher</h6>
+                                <p class="mb-1"><strong>Email:</strong> teacher@palisade.com</p>
+                                <p class="mb-0"><strong>Password:</strong> Teacher123!</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-3">
+                                <h6 class="text-info">Student</h6>
+                                <p class="mb-1"><strong>Email:</strong> student@palisade.com</p>
+                                <p class="mb-0"><strong>Password:</strong> Student123!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    
+    <!-- Team Gallery Section -->
+    <div class="container mb-5">
+        <div class="row">
+            <div class="col-12 text-center mb-4">
+                <h2 class="fw-bold text-primary">Our Learning Community</h2>
+                <p class="text-muted">Join our vibrant community of learners and educators</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="card-img-top rounded" alt="Learning Community" style="height: 250px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">Innovation & Learning</h5>
+                        <p class="card-text text-muted">Our community embraces innovation and collaborative learning experiences.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="card-img-top rounded" alt="Team Collaboration" style="height: 250px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">Team Collaboration</h5>
+                        <p class="card-text text-muted">Building knowledge together through teamwork and shared experiences.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .card {
+        transition: transform 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+

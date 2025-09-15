@@ -1,0 +1,201 @@
+@model IEnumerable<Palisade_e_LMS.Models.Schedule>
+@{
+    ViewData["Title"] = "Schedule Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-calendar-alt me-2"></i>Schedule Management</h1>
+    <div>
+        @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add Schedule
+            </a>
+        }
+        <a asp-action="Timetable" class="btn btn-outline-info">
+            <i class="fas fa-table me-2"></i>View Timetable
+        </a>
+    </div>
+</div>
+
+<!-- Filter Form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="classFilter" class="form-label">Class</label>
+                <select name="classFilter" id="classFilter" class="form-select">
+                    <option value="">All Classes</option>
+                    @foreach (var className in ViewBag.Classes)
+                    {
+                        <option value="@className" selected="@(ViewBag.ClassFilter == className)">@className</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="teacherFilter" class="form-label">Teacher</label>
+                <select name="teacherFilter" id="teacherFilter" class="form-select">
+                    <option value="">All Teachers</option>
+                    @foreach (var teacher in ViewBag.Teachers)
+                    {
+                        <option value="@teacher.Id" selected="@(ViewBag.TeacherFilter == teacher.Id)">@teacher.FullName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="termFilter" class="form-label">Term</label>
+                <select name="termFilter" id="termFilter" class="form-select">
+                    <option value="">All Terms</option>
+                    @foreach (var term in ViewBag.Terms)
+                    {
+                        <option value="@term" selected="@(ViewBag.TermFilter == term)">@term</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-filter me-1"></i>Filter
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i>Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Schedule List -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Class Schedules</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Subject</th>
+                            <th>Class</th>
+                            <th>Teacher</th>
+                            <th>Room</th>
+                            <th>Term</th>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                            {
+                                <th>Actions</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var schedule in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge bg-primary">@schedule.DayOfWeek</span>
+                                </td>
+                                <td>
+                                    <strong>@schedule.StartTime.ToString(@"hh\:mm") - @schedule.EndTime.ToString(@"hh\:mm")</strong>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="subject-icon bg-info text-white rounded-circle me-2 d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-book"></i>
+                                        </div>
+                                        <div>
+                                            <strong>@schedule.Subject</strong>
+                                            @if (!string.IsNullOrEmpty(schedule.Notes))
+                                            {
+                                                <br><small class="text-muted">@schedule.Notes</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">@schedule.ClassName</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-secondary text-white rounded-circle me-2 d-flex align-items-center justify-content-center">
+                                            @schedule.Teacher.FirstName.Substring(0, 1)@schedule.Teacher.LastName.Substring(0, 1)
+                                        </div>
+                                        <div>
+                                            <strong>@schedule.Teacher.FirstName @schedule.Teacher.LastName</strong>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(schedule.Room))
+                                    {
+                                        <span class="badge bg-warning text-dark">@schedule.Room</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <small>@schedule.AcademicTerm @schedule.AcademicYear</small>
+                                </td>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                                {
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Edit" asp-route-id="@schedule.Id" 
+                                               class="btn btn-outline-warning" title="Edit Schedule">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@schedule.Id" 
+                                               class="btn btn-outline-danger" title="Delete Schedule">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No schedules found</h5>
+                <p class="text-muted">
+                    @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                    {
+                        <text>Create your first class schedule to get started.</text>
+                    }
+                    else
+                    {
+                        <text>No schedules have been created yet.</text>
+                    }
+                </p>
+                @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                {
+                    <a asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add Schedule
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.subject-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+}
+
+.avatar-sm {
+    width: 35px;
+    height: 35px;
+    font-size: 12px;
+}
+</style>

@@ -1,0 +1,348 @@
+@{
+    ViewData["Title"] = "Parent Dashboard";
+    var parent = ViewBag.Parent as Palisade_e_LMS.Models.ParentGuardian;
+    var recentAttendance = ViewBag.RecentAttendance as List<Palisade_e_LMS.Models.Attendance>;
+    var recentAssignments = ViewBag.RecentAssignments as List<Palisade_e_LMS.Models.AssignmentSubmission>;
+    var recentQuizResults = ViewBag.RecentQuizResults as List<Palisade_e_LMS.Models.QuizResult>;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-primary">
+                        <i class="fas fa-home me-2"></i>Parent Dashboard
+                    </h2>
+                    <p class="text-muted mb-0">Welcome back, @parent.User.FirstName @parent.User.LastName</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="Children" class="btn btn-outline-primary">
+                        <i class="fas fa-child me-1"></i>My Children
+                    </a>
+                    <a asp-action="Messages" class="btn btn-outline-info">
+                        <i class="fas fa-envelope me-1"></i>Messages
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">My Children</h6>
+                            <h3 class="mb-0">@parent.StudentRelations.Count(sr => sr.IsActive)</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-child fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Unread Notifications</h6>
+                            <h3 class="mb-0">@parent.Notifications.Count(n => !n.IsRead)</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-bell fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Recent Submissions</h6>
+                            <h3 class="mb-0">@recentAssignments.Count</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-file-alt fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Recent Quiz Results</h6>
+                            <h3 class="mb-0">@recentQuizResults.Count</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- My Children -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-child me-2 text-primary"></i>My Children
+                        </h5>
+                        <a asp-action="Children" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (parent.StudentRelations.Any(sr => sr.IsActive))
+                    {
+                        @foreach (var relation in parent.StudentRelations.Where(sr => sr.IsActive))
+                        {
+                            <div class="d-flex align-items-center mb-3 p-3 border rounded">
+                                <div class="avatar-md bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">@relation.StudentProfile.Student.FirstName @relation.StudentProfile.Student.LastName</h6>
+                                    <p class="text-muted mb-1">Class: @relation.StudentProfile.Class</p>
+                                    <small class="text-muted">Student #: @relation.StudentProfile.StudentNumber</small>
+                                </div>
+                                <div>
+                                    <a asp-action="ChildDetails" asp-route-id="@relation.StudentProfileId" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i>View
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-child fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No children linked to your account yet.</p>
+                            <a asp-action="LinkChild" class="btn btn-primary">
+                                <i class="fas fa-link me-1"></i>Link Child
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Notifications -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bell me-2 text-info"></i>Recent Notifications
+                        </h5>
+                        <a asp-action="Notifications" class="btn btn-sm btn-outline-info">View All</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (parent.Notifications.Any())
+                    {
+                        @foreach (var notification in parent.Notifications.Take(5))
+                        {
+                            <div class="d-flex align-items-start mb-3 p-3 border rounded @(notification.IsRead ? "" : "bg-light")">
+                                <div class="me-3">
+                                    <i class="fas fa-@(GetNotificationIcon(notification.Type)) text-@(GetNotificationColor(notification.Type))"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">@notification.Title</h6>
+                                    <p class="mb-1 text-muted small">@notification.Message</p>
+                                    <small class="text-muted">@notification.SentAt.ToString("MMM dd, yyyy HH:mm")</small>
+                                </div>
+                                @if (!notification.IsRead)
+                                {
+                                    <span class="badge bg-primary">New</span>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No notifications yet.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Attendance -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-check me-2 text-success"></i>Recent Attendance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (recentAttendance.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var attendance in recentAttendance.Take(5))
+                                    {
+                                        <tr>
+                                            <td>@attendance.StudentProfile.Student.FirstName @attendance.StudentProfile.Student.LastName</td>
+                                            <td>@attendance.Date.ToString("MMM dd")</td>
+                                            <td>
+                                                <span class="badge bg-@(GetAttendanceColor(attendance.Status))">
+                                                    @attendance.Status
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent attendance records.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Quiz Results -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2 text-warning"></i>Recent Quiz Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (recentQuizResults.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Quiz</th>
+                                        <th>Score</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var result in recentQuizResults.Take(5))
+                                    {
+                                        <tr>
+                                            <td>@result.Student.FirstName @result.Student.LastName</td>
+                                            <td>@result.Quiz.Title</td>
+                                            <td>
+                                                <span class="badge bg-@(GetGradeColor(result.Percentage))">
+                                                    @result.Percentage.ToString("F1")%
+                                                </span>
+                                            </td>
+                                            <td>@result.CompletedAt.ToString("MMM dd")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent quiz results.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-md {
+    width: 50px;
+    height: 50px;
+}
+.opacity-75 {
+    opacity: 0.75;
+}
+</style>
+
+@functions {
+    private string GetNotificationIcon(Palisade_e_LMS.Models.NotificationType type)
+    {
+        return type switch
+        {
+            Palisade_e_LMS.Models.NotificationType.Attendance => "calendar-check",
+            Palisade_e_LMS.Models.NotificationType.Grade => "chart-line",
+            Palisade_e_LMS.Models.NotificationType.Assignment => "file-alt",
+            Palisade_e_LMS.Models.NotificationType.Event => "calendar",
+            Palisade_e_LMS.Models.NotificationType.Exam => "clipboard-list",
+            _ => "info-circle"
+        };
+    }
+
+    private string GetNotificationColor(Palisade_e_LMS.Models.NotificationType type)
+    {
+        return type switch
+        {
+            Palisade_e_LMS.Models.NotificationType.Attendance => "success",
+            Palisade_e_LMS.Models.NotificationType.Grade => "primary",
+            Palisade_e_LMS.Models.NotificationType.Assignment => "warning",
+            Palisade_e_LMS.Models.NotificationType.Event => "info",
+            Palisade_e_LMS.Models.NotificationType.Exam => "danger",
+            _ => "secondary"
+        };
+    }
+
+    private string GetAttendanceColor(Palisade_e_LMS.Models.AttendanceStatus status)
+    {
+        return status switch
+        {
+            Palisade_e_LMS.Models.AttendanceStatus.Present => "success",
+            Palisade_e_LMS.Models.AttendanceStatus.Absent => "danger",
+            Palisade_e_LMS.Models.AttendanceStatus.Late => "warning",
+            Palisade_e_LMS.Models.AttendanceStatus.Excused => "info",
+            _ => "secondary"
+        };
+    }
+
+    private string GetGradeColor(double percentage)
+    {
+        return percentage switch
+        {
+            >= 80 => "success",
+            >= 70 => "primary",
+            >= 60 => "warning",
+            _ => "danger"
+        };
+    }
+}

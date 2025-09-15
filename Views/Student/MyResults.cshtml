@@ -1,0 +1,133 @@
+@model IEnumerable<QuizResult>
+@{
+    ViewData["Title"] = "My Results";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-bar me-2"></i>My Results</h1>
+    <a href="@Url.Action("Index", "Student")" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Quiz Results History</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Quiz</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                            <th>Time Taken</th>
+                            <th>Completed</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var result in Model)
+                        {
+                            var percentage = result.TotalPoints > 0 ? (double)result.Score / result.TotalPoints * 100 : 0;
+                            var grade = percentage >= 90 ? "A" : 
+                                       percentage >= 80 ? "B" : 
+                                       percentage >= 70 ? "C" : 
+                                       percentage >= 60 ? "D" : "F";
+                            var gradeColor = percentage >= 80 ? "success" : 
+                                            percentage >= 60 ? "warning" : "danger";
+                            <tr>
+                                <td>
+                                    <strong>@result.Quiz.Title</strong>
+                                </td>
+                                <td>@result.Score/@result.TotalPoints</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @{
+                                            var resultPercentage = result.TotalPoints > 0 ? (double)result.Score / result.TotalPoints * 100 : 0;
+                                        }
+                                        <div class="progress flex-grow-1 me-2" style="height: 20px;">
+                                            <div class="progress-bar bg-@gradeColor" 
+                                                 style="width: @resultPercentage%">
+                                                @resultPercentage.ToString("F1")%
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-@gradeColor fs-6">@grade</span>
+                                </td>
+                                <td>@result.TimeTaken.ToString(@"mm\:ss")</td>
+                                <td>@result.CompletedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <a href="@Url.Action("QuizResult", "Student", new { id = result.Id })" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="@Url.Action("TakeQuiz", "Student", new { id = result.QuizId })" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-redo"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            
+            @if (Model.Count() > 1)
+            {
+                <hr>
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5>@Model.Count()</h5>
+                                <small class="text-muted">Total Attempts</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5>@Model.Average(r => r.Percentage).ToString("F1")%</h5>
+                                <small class="text-muted">Average Score</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5>@Model.Max(r => r.Percentage).ToString("F1")%</h5>
+                                <small class="text-muted">Best Score</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5>@Model.GroupBy(r => r.QuizId).Count()</h5>
+                                <small class="text-muted">Unique Quizzes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No quiz results yet</h5>
+                <p class="text-muted">Take your first quiz to see your results here.</p>
+                <a href="@Url.Action("Quizzes", "Student")" class="btn btn-primary">
+                    <i class="fas fa-question-circle me-2"></i>Browse Quizzes
+                </a>
+            </div>
+        }
+    </div>
+</div>

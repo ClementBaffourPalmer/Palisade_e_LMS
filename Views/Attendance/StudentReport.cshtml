@@ -1,0 +1,225 @@
+@model IEnumerable<Palisade_e_LMS.Models.Attendance>
+@{
+    ViewData["Title"] = "Student Attendance Report";
+    var studentProfile = ViewBag.StudentProfile as Palisade_e_LMS.Models.StudentProfile;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-line me-2"></i>Attendance Report</h1>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Attendance
+    </a>
+</div>
+
+<!-- Student Info Card -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="avatar-lg bg-primary text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center">
+                    <i class="fas fa-user fa-2x"></i>
+                </div>
+                <h5 class="mb-1">@studentProfile.Student.FirstName @studentProfile.Student.LastName</h5>
+                <p class="text-muted mb-2">@studentProfile.Class</p>
+                <span class="badge bg-info">@studentProfile.StudentNumber</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Date Range Filter -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Filter Report</h6>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <input type="hidden" name="id" value="@studentProfile.Id" />
+                    <div class="col-md-4">
+                        <label for="startDate" class="form-label">Start Date</label>
+                        <input type="date" name="startDate" id="startDate" class="form-control" 
+                               value="@ViewBag.StartDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="endDate" class="form-label">End Date</label>
+                        <input type="date" name="endDate" id="endDate" class="form-control" 
+                               value="@ViewBag.EndDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-1"></i>Update Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">@ViewBag.TotalDays</h4>
+                <small>Total Days</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">@ViewBag.PresentDays</h4>
+                <small>Present</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">@ViewBag.AbsentDays</h4>
+                <small>Absent</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">@ViewBag.LateDays</h4>
+                <small>Late</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">@ViewBag.ExcusedDays</h4>
+                <small>Excused</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-dark text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">@ViewBag.AttendancePercentage%</h4>
+                <small>Attendance Rate</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Records -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            Attendance Details 
+            <span class="badge bg-secondary ms-2">
+                @ViewBag.StartDate?.ToString("MMM dd") - @ViewBag.EndDate?.ToString("MMM dd, yyyy")
+            </span>
+        </h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Day</th>
+                            <th>Status</th>
+                            <th>Time In</th>
+                            <th>Time Out</th>
+                            <th>Remarks</th>
+                            <th>Recorded By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attendance in Model)
+                        {
+                            <tr>
+                                <td>@attendance.Date.ToString("MMM dd, yyyy")</td>
+                                <td>@attendance.Date.ToString("dddd")</td>
+                                <td>
+                                    @{
+                                        var statusClass = attendance.Status switch
+                                        {
+                                            AttendanceStatus.Present => "success",
+                                            AttendanceStatus.Absent => "danger",
+                                            AttendanceStatus.Late => "warning",
+                                            AttendanceStatus.Excused => "info",
+                                            AttendanceStatus.Sick => "secondary",
+                                            AttendanceStatus.EarlyDismissal => "warning",
+                                            _ => "secondary"
+                                        };
+                                        var statusIcon = attendance.Status switch
+                                        {
+                                            AttendanceStatus.Present => "check",
+                                            AttendanceStatus.Absent => "times",
+                                            AttendanceStatus.Late => "clock",
+                                            AttendanceStatus.Excused => "info-circle",
+                                            AttendanceStatus.Sick => "thermometer-half",
+                                            AttendanceStatus.EarlyDismissal => "sign-out-alt",
+                                            _ => "question"
+                                        };
+                                    }
+                                    <span class="badge bg-@statusClass">
+                                        <i class="fas fa-@statusIcon me-1"></i>@attendance.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (attendance.TimeIn.HasValue)
+                                    {
+                                        @attendance.TimeIn.Value.ToString(@"hh\:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (attendance.TimeOut.HasValue)
+                                    {
+                                        @attendance.TimeOut.Value.ToString(@"hh\:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(attendance.Remarks))
+                                    {
+                                        @attendance.Remarks
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <small>@attendance.RecordedBy.FirstName @attendance.RecordedBy.LastName</small>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No attendance records found</h5>
+                <p class="text-muted">No attendance records found for the selected date range.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.avatar-lg {
+    width: 80px;
+    height: 80px;
+}
+</style>

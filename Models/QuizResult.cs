@@ -15,6 +15,8 @@ namespace Palisade_e_LMS.Models
 
         public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
 
+        public int AttemptNumber { get; set; } = 1;
+
         public TimeSpan TimeTaken { get; set; }
 
         // Foreign keys

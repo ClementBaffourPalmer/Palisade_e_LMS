@@ -112,17 +112,29 @@
                                                 <input type="hidden" asp-for="@Model[i].Id" />
                                                 <input type="hidden" asp-for="@Model[i].StudentProfileId" />
                                                 <div class="d-flex align-items-center">
-                                                    <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
-                                                        @Model[i].StudentProfile.Student.FirstName.Substring(0, 1)@Model[i].StudentProfile.Student.LastName.Substring(0, 1)
-                                                    </div>
-                                                    <div>
-                                                        <div class="fw-bold">@Model[i].StudentProfile.Student.FirstName @Model[i].StudentProfile.Student.LastName</div>
-                                                        <small class="text-muted">@Model[i].StudentProfile.Student.Email</small>
-                                                    </div>
+                                                    @if (Model[i].StudentProfile?.Student != null)
+                                                    {
+                                                        <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                                            @(Model[i].StudentProfile.Student.FirstName?.Substring(0, 1) ?? "?")@(Model[i].StudentProfile.Student.LastName?.Substring(0, 1) ?? "?")
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-bold">@Model[i].StudentProfile.Student.FirstName @Model[i].StudentProfile.Student.LastName</div>
+                                                            <small class="text-muted">@Model[i].StudentProfile.Student.Email</small>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="avatar-sm bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                                            <i class="fas fa-user"></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-bold text-muted">Student Not Found</div>
+                                                        </div>
+                                                    }
                                                 </div>
                                             </td>
                                             <td class="align-middle">
-                                                <span class="badge bg-info">@Model[i].StudentProfile.StudentNumber</span>
+                                                <span class="badge bg-info">@(Model[i].StudentProfile?.StudentNumber ?? "N/A")</span>
                                             </td>
                                             <td class="align-middle">
                                                 <select asp-for="@Model[i].Status" class="form-select attendance-status" onchange="updateCounts()">

@@ -1,0 +1,117 @@
+@{
+    ViewData["Title"] = "Support Center";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-life-ring text-primary"></i> Support Center</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quick Help Cards -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-sign-in-alt fa-3x text-danger"></i>
+                    </div>
+                    <h5 class="card-title">Login Issues</h5>
+                    <p class="card-text">Having trouble logging in? Get help with password reset, account access, and login problems.</p>
+                    <a href="@Url.Action("LoginHelp", "Support")" class="btn btn-danger">Get Login Help</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-question-circle fa-3x text-info"></i>
+                    </div>
+                    <h5 class="card-title">FAQ</h5>
+                    <p class="card-text">Find answers to frequently asked questions about using the LMS system.</p>
+                    <a href="@Url.Action("FAQ", "Support")" class="btn btn-info">View FAQ</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-envelope fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">Contact Support</h5>
+                    <p class="card-text">Can't find what you're looking for? Send us a message and we'll help you out.</p>
+                    <a href="@Url.Action("Contact", "Support")" class="btn btn-success">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Contact Information -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Emergency Support</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-phone"></i> Phone Support</h6>
+                            <p class="mb-2"><strong>Main Support:</strong> +233 (0) 123-456-789</p>
+                            <p class="mb-2"><strong>Emergency Line:</strong> +233 (0) 987-654-321</p>
+                            <p class="text-muted">Available 24/7 for critical issues</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-envelope"></i> Email Support</h6>
+                            <p class="mb-2"><strong>General Support:</strong> support@palisade.edu.gh</p>
+                            <p class="mb-2"><strong>Technical Issues:</strong> tech@palisade.edu.gh</p>
+                            <p class="text-muted">Response within 2-4 hours during business hours</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Hours -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Support Hours</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><strong>Monday - Friday:</strong> 8:00 AM - 6:00 PM</li>
+                        <li><strong>Saturday:</strong> 9:00 AM - 2:00 PM</li>
+                        <li><strong>Sunday:</strong> Emergency support only</li>
+                        <li><strong>Holidays:</strong> Limited support available</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Support Team</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><strong>IT Administrator:</strong> John Doe</li>
+                        <li><strong>System Support:</strong> Jane Smith</li>
+                        <li><strong>Student Services:</strong> Mary Johnson</li>
+                        <li><strong>Technical Lead:</strong> David Wilson</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

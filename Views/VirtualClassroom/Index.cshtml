@@ -1,0 +1,289 @@
+@model IEnumerable<Palisade_e_LMS.Models.VirtualClassroom>
+@{
+    ViewData["Title"] = "Virtual Classrooms";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-video text-primary"></i> Virtual Classrooms</h2>
+                @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                {
+                    <a asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Create Virtual Class
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-tabs mb-4" id="classroomTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
+                <i class="fas fa-clock"></i> Upcoming
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button">
+                <i class="fas fa-play-circle"></i> Active
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button">
+                <i class="fas fa-check-circle"></i> Completed
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="classroomTabsContent">
+        <!-- Upcoming Classes -->
+        <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+            <div class="row">
+                @foreach (var classroom in Model.Where(c => c.Status == "Scheduled" && c.ScheduledDate > DateTime.Now))
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-header bg-light">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0 text-primary">@classroom.Subject</h6>
+                                    <span class="badge bg-warning">Scheduled</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">@classroom.Title</h5>
+                                <p class="card-text text-muted">@classroom.Description</p>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-users"></i> Class: <strong>@classroom.ClassName</strong>
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar"></i> @classroom.ScheduledDate.ToString("MMM dd, yyyy")
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock"></i> @classroom.StartTime.ToString("HH:mm") - @classroom.EndTime.ToString("HH:mm")
+                                    </small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <span class="badge bg-info">@classroom.Platform</span>
+                                    <span class="badge bg-secondary">Max: @classroom.MaxParticipants</span>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Details" asp-route-id="@classroom.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i> Details
+                                    </a>
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                                    {
+                                        <form asp-action="StartClass" asp-route-id="@classroom.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="fas fa-play"></i> Start
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (!Model.Any(c => c.Status == "Scheduled" && c.ScheduledDate > DateTime.Now))
+                {
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No upcoming virtual classes</h5>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                            {
+                                <a asp-action="Create" class="btn btn-primary mt-3">
+                                    <i class="fas fa-plus"></i> Create Virtual Class
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Active Classes -->
+        <div class="tab-pane fade" id="active" role="tabpanel">
+            <div class="row">
+                @foreach (var classroom in Model.Where(c => c.Status == "Active"))
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-header bg-success text-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">@classroom.Subject</h6>
+                                    <span class="badge bg-light text-success">
+                                        <i class="fas fa-circle blink"></i> Live
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">@classroom.Title</h5>
+                                <p class="card-text text-muted">@classroom.Description</p>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-users"></i> Class: <strong>@classroom.ClassName</strong>
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user-friends"></i> Participants: @classroom.Participants.Count(p => p.IsPresent)/@classroom.MaxParticipants
+                                    </small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <span class="badge bg-success">@classroom.Platform</span>
+                                    @if (classroom.IsRecorded)
+                                    {
+                                        <span class="badge bg-danger"><i class="fas fa-record-vinyl"></i> Recording</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex gap-2">
+                                    @if (User.IsInRole("Student"))
+                                    {
+                                        <form asp-action="Join" asp-route-id="@classroom.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="fas fa-sign-in-alt"></i> Join Class
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                                    {
+                                        <a href="@classroom.MeetingLink" target="_blank" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-external-link-alt"></i> Open Meeting
+                                        </a>
+                                        <form asp-action="EndClass" asp-route-id="@classroom.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to end this class?')">
+                                                <i class="fas fa-stop"></i> End
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (!Model.Any(c => c.Status == "Active"))
+                {
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-video-slash fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No active virtual classes</h5>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Completed Classes -->
+        <div class="tab-pane fade" id="completed" role="tabpanel">
+            <div class="row">
+                @foreach (var classroom in Model.Where(c => c.Status == "Completed").OrderByDescending(c => c.ScheduledDate))
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-header bg-light">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0 text-secondary">@classroom.Subject</h6>
+                                    <span class="badge bg-secondary">Completed</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">@classroom.Title</h5>
+                                <p class="card-text text-muted">@classroom.Description</p>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-users"></i> Class: <strong>@classroom.ClassName</strong>
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar"></i> @classroom.ScheduledDate.ToString("MMM dd, yyyy")
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user-friends"></i> Total Participants: @classroom.Participants.Count
+                                    </small>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(classroom.RecordingLink))
+                                {
+                                    <div class="mb-3">
+                                        <span class="badge bg-info"><i class="fas fa-video"></i> Recording Available</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Details" asp-route-id="@classroom.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i> Details
+                                    </a>
+                                    @if (!string.IsNullOrEmpty(classroom.RecordingLink))
+                                    {
+                                        <a href="@classroom.RecordingLink" target="_blank" class="btn btn-outline-success btn-sm">
+                                            <i class="fas fa-play"></i> Recording
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (!Model.Any(c => c.Status == "Completed"))
+                {
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No completed virtual classes</h5>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.blink {
+    animation: blink-animation 1s steps(5, start) infinite;
+}
+
+@@keyframes blink-animation {
+    to {
+        visibility: hidden;
+    }
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease-in-out;
+}
+</style>

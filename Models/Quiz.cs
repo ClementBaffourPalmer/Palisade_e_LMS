@@ -18,6 +18,8 @@ namespace Palisade_e_LMS.Models
 
         public bool IsActive { get; set; } = true;
 
+        public int MaxAttempts { get; set; } = 1;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         // Foreign key

@@ -12,6 +12,10 @@ namespace Palisade_e_LMS.Data
         }
 
         public DbSet<Content> Contents { get; set; }
+        public DbSet<SystemSettings> SystemSettings { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<SupportTicket> SupportTickets { get; set; }
+        public DbSet<VirtualClassroom> VirtualClassrooms { get; set; }
         public DbSet<Quiz> Quizzes { get; set; }
         public DbSet<Question> Questions { get; set; }
         public DbSet<Answer> Answers { get; set; }

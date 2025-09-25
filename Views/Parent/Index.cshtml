@@ -14,7 +14,7 @@
                     <h2 class="text-primary">
                         <i class="fas fa-home me-2"></i>Parent Dashboard
                     </h2>
-                    <p class="text-muted mb-0">Welcome back, @parent.User.FirstName @parent.User.LastName</p>
+                    <p class="text-muted mb-0">Welcome back, @(parent?.User?.FirstName ?? "Parent") @(parent?.User?.LastName ?? "")</p>
                 </div>
                 <div class="d-flex gap-2">
                     <a asp-action="Children" class="btn btn-outline-primary">
@@ -36,7 +36,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <h6 class="card-title">My Children</h6>
-                            <h3 class="mb-0">@parent.StudentRelations.Count(sr => sr.IsActive)</h3>
+                            <h3 class="mb-0">@(parent?.StudentRelations?.Count(sr => sr.IsActive) ?? 0)</h3>
                         </div>
                         <div class="align-self-center">
                             <i class="fas fa-child fa-2x opacity-75"></i>
@@ -51,7 +51,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <h6 class="card-title">Unread Notifications</h6>
-                            <h3 class="mb-0">@parent.Notifications.Count(n => !n.IsRead)</h3>
+                            <h3 class="mb-0">@(parent?.Notifications?.Count(n => !n.IsRead) ?? 0)</h3>
                         </div>
                         <div class="align-self-center">
                             <i class="fas fa-bell fa-2x opacity-75"></i>
@@ -66,7 +66,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <h6 class="card-title">Recent Submissions</h6>
-                            <h3 class="mb-0">@recentAssignments.Count</h3>
+                            <h3 class="mb-0">@(recentAssignments?.Count ?? 0)</h3>
                         </div>
                         <div class="align-self-center">
                             <i class="fas fa-file-alt fa-2x opacity-75"></i>
@@ -81,7 +81,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <h6 class="card-title">Recent Quiz Results</h6>
-                            <h3 class="mb-0">@recentQuizResults.Count</h3>
+                            <h3 class="mb-0">@(recentQuizResults?.Count ?? 0)</h3>
                         </div>
                         <div class="align-self-center">
                             <i class="fas fa-chart-line fa-2x opacity-75"></i>
@@ -105,7 +105,7 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    @if (parent.StudentRelations.Any(sr => sr.IsActive))
+                    @if (parent?.StudentRelations?.Any(sr => sr.IsActive) == true)
                     {
                         @foreach (var relation in parent.StudentRelations.Where(sr => sr.IsActive))
                         {
@@ -153,7 +153,7 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    @if (parent.Notifications.Any())
+                    @if (parent?.Notifications?.Any() == true)
                     {
                         @foreach (var notification in parent.Notifications.Take(5))
                         {
@@ -195,7 +195,7 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    @if (recentAttendance.Any())
+                    @if (recentAttendance != null && recentAttendance.Any())
                     {
                         <div class="table-responsive">
                             <table class="table table-sm">
@@ -243,7 +243,7 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    @if (recentQuizResults.Any())
+                    @if (recentQuizResults != null && recentQuizResults.Any())
                     {
                         <div class="table-responsive">
                             <table class="table table-sm">

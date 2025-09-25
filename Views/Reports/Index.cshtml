@@ -1,0 +1,274 @@
+@{
+    ViewData["Title"] = "Reports Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-bar text-primary"></i> Reports Dashboard</h2>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fas fa-download"></i> Export Options
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-file-pdf"></i> Export as PDF</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-file-excel"></i> Export as Excel</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-file-csv"></i> Export as CSV</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Categories -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-users fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Student Reports</h5>
+                    <p class="card-text">Academic performance, attendance, and progress reports</p>
+                    <a href="@Url.Action("StudentReports", "Reports")" class="btn btn-primary">View Reports</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-calendar-check fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">Attendance Reports</h5>
+                    <p class="card-text">Daily, weekly, and monthly attendance statistics</p>
+                    <a href="@Url.Action("AttendanceReports", "Reports")" class="btn btn-success">View Reports</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-chart-line fa-3x text-info"></i>
+                    </div>
+                    <h5 class="card-title">Academic Reports</h5>
+                    <p class="card-text">Quiz results, assignment grades, and class performance</p>
+                    <a href="@Url.Action("AcademicReports", "Reports")" class="btn btn-info">View Reports</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-school fa-3x text-warning"></i>
+                    </div>
+                    <h5 class="card-title">Class Reports</h5>
+                    <p class="card-text">Class-wise performance and comparative analysis</p>
+                    <a href="@Url.Action("ClassReports", "Reports")" class="btn btn-warning">View Reports</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Total Students</h6>
+                            <h3 class="mb-0">@ViewBag.TotalStudents</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user-graduate fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Average Attendance</h6>
+                            <h3 class="mb-0">@ViewBag.AverageAttendance%</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-calendar-check fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Active Classes</h6>
+                            <h3 class="mb-0">@ViewBag.ActiveClasses</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chalkboard-teacher fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Completed Quizzes</h6>
+                            <h3 class="mb-0">@ViewBag.CompletedQuizzes</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clipboard-list fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent Reports</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Report Name</th>
+                                    <th>Type</th>
+                                    <th>Generated By</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Monthly Attendance Report - Primary 1</td>
+                                    <td><span class="badge bg-success">Attendance</span></td>
+                                    <td>John Doe</td>
+                                    <td>Dec 15, 2024</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
+                                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-download"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Quiz Performance Analysis - JHS 1</td>
+                                    <td><span class="badge bg-info">Academic</span></td>
+                                    <td>Jane Smith</td>
+                                    <td>Dec 14, 2024</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
+                                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-download"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Student Progress Report - All Classes</td>
+                                    <td><span class="badge bg-primary">Student</span></td>
+                                    <td>Admin User</td>
+                                    <td>Dec 13, 2024</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
+                                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-download"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-filter"></i> Quick Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Date Range</label>
+                            <select class="form-select">
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                                <option>This Month</option>
+                                <option>This Term</option>
+                                <option>Custom Range</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Class</label>
+                            <select class="form-select">
+                                <option>All Classes</option>
+                                <option>Primary 1</option>
+                                <option>Primary 2</option>
+                                <option>JHS 1</option>
+                                <option>JHS 2</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Report Type</label>
+                            <select class="form-select">
+                                <option>All Types</option>
+                                <option>Student Reports</option>
+                                <option>Attendance Reports</option>
+                                <option>Academic Reports</option>
+                                <option>Class Reports</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-plus"></i> Generate New Report</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-users"></i> Student Report
+                        </button>
+                        <button class="btn btn-outline-success">
+                            <i class="fas fa-calendar-check"></i> Attendance Report
+                        </button>
+                        <button class="btn btn-outline-info">
+                            <i class="fas fa-chart-line"></i> Academic Report
+                        </button>
+                        <button class="btn btn-outline-warning">
+                            <i class="fas fa-school"></i> Class Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.opacity-75 {
+    opacity: 0.75;
+}
+</style>

@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = "Login Help";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-sign-in-alt text-primary"></i> Login Help</h2>
+                <a href="@Url.Action("Index", "Support")" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Support
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Common Login Issues -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-circle text-warning"></i> Common Login Issues</h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="loginIssuesAccordion">
+                        <!-- Forgot Password -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="forgotPassword">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseForgotPassword">
+                                    <i class="fas fa-key text-danger me-2"></i> I forgot my password
+                                </button>
+                            </h2>
+                            <div id="collapseForgotPassword" class="accordion-collapse collapse show" data-bs-parent="#loginIssuesAccordion">
+                                <div class="accordion-body">
+                                    <ol>
+                                        <li>Go to the <a href="@Url.Action("Login", "Account")">Login Page</a></li>
+                                        <li>Click on "Forgot Password?" link</li>
+                                        <li>Enter your registered email address</li>
+                                        <li>Check your email for password reset instructions</li>
+                                        <li>Follow the link in the email to create a new password</li>
+                                    </ol>
+                                    <div class="alert alert-info">
+                                        <strong>Note:</strong> If you don't receive the email within 10 minutes, check your spam folder or contact support.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Locked -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="accountLocked">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAccountLocked">
+                                    <i class="fas fa-lock text-warning me-2"></i> My account is locked
+                                </button>
+                            </h2>
+                            <div id="collapseAccountLocked" class="accordion-collapse collapse" data-bs-parent="#loginIssuesAccordion">
+                                <div class="accordion-body">
+                                    <p>Your account may be locked due to multiple failed login attempts.</p>
+                                    <ul>
+                                        <li>Wait 15 minutes and try again</li>
+                                        <li>Ensure you're using the correct email and password</li>
+                                        <li>Contact support if the issue persists</li>
+                                    </ul>
+                                    <div class="alert alert-warning">
+                                        <strong>Security Note:</strong> Accounts are automatically locked after 5 failed login attempts to protect your data.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wrong Credentials -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="wrongCredentials">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWrongCredentials">
+                                    <i class="fas fa-user-times text-danger me-2"></i> Invalid email or password
+                                </button>
+                            </h2>
+                            <div id="collapseWrongCredentials" class="accordion-collapse collapse" data-bs-parent="#loginIssuesAccordion">
+                                <div class="accordion-body">
+                                    <p>Double-check your login credentials:</p>
+                                    <ul>
+                                        <li>Verify your email address is correct</li>
+                                        <li>Check if Caps Lock is on</li>
+                                        <li>Try typing your password in a text editor first</li>
+                                        <li>Make sure you're using the right account type (Student/Teacher/Admin)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Browser Issues -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="browserIssues">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseBrowserIssues">
+                                    <i class="fas fa-browser text-info me-2"></i> Browser or technical issues
+                                </button>
+                            </h2>
+                            <div id="collapseBrowserIssues" class="accordion-collapse collapse" data-bs-parent="#loginIssuesAccordion">
+                                <div class="accordion-body">
+                                    <p>Try these troubleshooting steps:</p>
+                                    <ul>
+                                        <li>Clear your browser cache and cookies</li>
+                                        <li>Disable browser extensions temporarily</li>
+                                        <li>Try using an incognito/private browsing window</li>
+                                        <li>Update your browser to the latest version</li>
+                                        <li>Try a different browser (Chrome, Firefox, Safari, Edge)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Contact -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-headset text-success"></i> Need Immediate Help?</h5>
+                </div>
+                <div class="card-body">
+                    <p>If you're still having trouble logging in, contact our support team:</p>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-phone text-primary"></i> Call Support:</strong><br>
+                        <a href="tel:+233123456789" class="text-decoration-none">+233 (0) 123-456-789</a>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-envelope text-primary"></i> Email Support:</strong><br>
+                        <a href="mailto:support@palisade.edu.gh" class="text-decoration-none">support@palisade.edu.gh</a>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-comments text-primary"></i> Live Chat:</strong><br>
+                        <small class="text-muted">Available Mon-Fri 8AM-6PM</small>
+                    </div>
+                    
+                    <a href="@Url.Action("Contact", "Support")" class="btn btn-success w-100">
+                        <i class="fas fa-paper-plane"></i> Submit Support Ticket
+                    </a>
+                </div>
+            </div>
+
+            <!-- Default Accounts -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users text-info"></i> Demo Accounts</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted">For testing purposes, you can use these demo accounts:</p>
+                    
+                    <div class="mb-2">
+                        <strong>Admin:</strong><br>
+                        <small>admin@palisade.com</small><br>
+                        <small>Password: Admin@123</small>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <strong>Teacher:</strong><br>
+                        <small>teacher@palisade.com</small><br>
+                        <small>Password: Teacher@123</small>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <strong>Student:</strong><br>
+                        <small>student1@palisade.com</small><br>
+                        <small>Password: Student@123</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

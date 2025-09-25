@@ -1,3 +1,14 @@
+:root {
+  /* Brand palette */
+  --brand-start: #4facfe; /* blue */
+  --brand-end:   #00f2fe; /* cyan */
+  --bs-primary: var(--brand-start);
+  --bs-primary-dark: #0c84ff;
+  --bs-secondary: #6c757d;
+  --bs-body-color: #212529;
+  --bs-border-color: #dee2e6;
+}
+
 html {
   font-size: 14px;
 }
@@ -9,7 +20,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--brand-start);
 }
 
 html {
@@ -19,7 +30,7 @@ html {
 
 body {
   margin-bottom: 60px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
 }
 
 .footer {
@@ -30,9 +41,41 @@ body {
   line-height: 60px;
 }
 
+/* Utilities */
+.bg-gradient-primary {
+  background: linear-gradient(90deg, var(--brand-start) 0%, var(--brand-end) 100%) !important;
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, var(--brand-start) 0%, var(--brand-end) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--brand-start) 0%, var(--brand-end) 100%);
+  border: none;
+}
+
+.btn-primary:hover {
+  filter: brightness(0.95);
+}
+
+.btn-outline-primary {
+  color: var(--brand-start);
+  border-color: var(--brand-start);
+}
+
+.btn-outline-primary:hover {
+  background: linear-gradient(90deg, var(--brand-start) 0%, var(--brand-end) 100%);
+  border-color: transparent;
+  color: #fff;
+}
+
 /* Custom Styles */
 .hero-section {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+  background: linear-gradient(135deg, var(--brand-start) 0%, var(--brand-end) 100%);
   border-radius: 15px;
 }
 
@@ -112,8 +155,8 @@ body {
 }
 
 .form-control:focus, .form-select:focus {
-  border-color: #86b7fe;
-  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  border-color: var(--brand-start);
+  box-shadow: 0 0 0 0.25rem rgba(79, 172, 254, 0.3);
 }
 
 .modal-content {
@@ -148,8 +191,8 @@ body {
 }
 
 .form-check-input:checked {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: var(--brand-start);
+  border-color: var(--brand-start);
 }
 
 /* Dashboard cards */
@@ -290,10 +333,10 @@ body {
 }
 
 .file-upload-area:hover {
-  border-color: #007bff;
+  border-color: var(--brand-start);
 }
 
 .file-upload-area.dragover {
-  border-color: #007bff;
-  background-color: rgba(0, 123, 255, 0.1);
+  border-color: var(--brand-start);
+  background-color: rgba(79, 172, 254, 0.12);
 }

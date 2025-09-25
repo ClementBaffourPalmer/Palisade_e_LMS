@@ -34,15 +34,24 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label text-muted">Student Number</label>
-                        <div class="fw-bold">@Model.StudentNumber</div>
+                        <div class="fw-bold">@(Model?.StudentNumber ?? "N/A")</div>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label text-muted">Full Name</label>
-                        <div class="fw-bold">@Model.Student.FirstName @Model.Student.LastName</div>
+                        <div class="fw-bold">
+                            @if (Model?.Student != null)
+                            {
+                                @Model.Student.FirstName @Model.Student.LastName
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not Available</span>
+                            }
+                        </div>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label text-muted">Email</label>
-                        <div class="fw-bold">@Model.Student.Email</div>
+                        <div class="fw-bold">@(Model?.Student?.Email ?? "N/A")</div>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label text-muted">Date of Birth</label>
